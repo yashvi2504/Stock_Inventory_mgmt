@@ -1,0 +1,123 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.InvoicePayment>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h4>Invoice Payments</h4>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                Add Payment
+            </button>
+        </div>
+
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["error"]</div>
+        }
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Invoice</th>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>Amount</th>
+                    <th>Reference</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SalesInvoice?.InvoiceNumber</td>
+                        <td>@item.PaymentDate?.ToString("yyyy-MM-dd")</td>
+                        <td>@item.PaymentMode</td>
+                        <td><b>@item.AmountPaid</b></td>
+                        <td>@item.ReferenceNumber</td>
+
+                        <td>
+                            <a asp-action="Delete"
+                                   asp-route-id="@item.PaymentId"
+                                   class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- MODAL -->
+        <div class="modal fade" id="paymentModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <form method="post" asp-action="Create">
+
+                        <div class="modal-header">
+                            <h5>Add Payment</h5>
+                            <button class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <div class="mb-2">
+                                <label>Invoice</label>
+                                <select name="SalesInvoiceId" class="form-control">
+                                    @foreach (var i in ViewBag.Invoices)
+                                    {
+                                  
+    var paid = Model
+        .Where(p => p.SalesInvoiceId == i.SalesInvoiceId)
+        .Sum(p => p.AmountPaid ?? 0);
+
+    var balance = (i.GrandTotal ?? 0) - paid;
+
+
+<option value="@i.SalesInvoiceId">
+    @i.InvoiceNumber (Balance: @balance)
+</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <label>Amount</label>
+                                <input type="number" name="AmountPaid" class="form-control" />
+                            </div>
+
+                            <div class="mb-2">
+                                <label>Payment Mode</label>
+                                <select name="PaymentMode" class="form-control">
+                                    <option>Cash</option>
+                                    <option>UPI</option>
+                                    <option>Card</option>
+                                    <option>Bank Transfer</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-2">
+                                <label>Reference No</label>
+                                <input type="text" name="ReferenceNumber" class="form-control" />
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button class="btn btn-success">Save</button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

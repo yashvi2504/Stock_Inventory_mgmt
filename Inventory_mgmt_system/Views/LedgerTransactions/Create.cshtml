@@ -1,0 +1,70 @@
+﻿@model Inventory_mgmt_system.Models.LedgerTransaction
+
+@{
+    ViewData["Title"] = "Create Transaction";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow rounded-3">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Create Ledger Transaction</h4>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Create">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <!-- Ledger -->
+                <div class="mb-3">
+                    <label asp-for="LedgerId" class="form-label">Customer</label>
+                    <select asp-for="LedgerId" class="form-select" asp-items="ViewBag.LedgerId">
+                        <option value="">-- Select Customer --</option>
+                    </select>
+                </div>
+
+                <!-- Transaction Type -->
+                <div class="mb-3">
+                    <label asp-for="TransactionType" class="form-label"></label>
+                    <select asp-for="TransactionType" class="form-select">
+                        <option value="">-- Select Type --</option>
+                        <option value="Debit">Debit (Customer has to pay)</option>
+                        <option value="Credit">Credit (Customer paid)</option>
+                    </select>
+                </div>
+
+                <!-- Debit -->
+                <div class="mb-3">
+                    <label asp-for="DebitAmount" class="form-label"></label>
+                    <input asp-for="DebitAmount" class="form-control" placeholder="Enter Debit Amount" />
+                </div>
+
+                <!-- Credit -->
+                <div class="mb-3">
+                    <label asp-for="CreditAmount" class="form-label"></label>
+                    <input asp-for="CreditAmount" class="form-control" placeholder="Enter Credit Amount" />
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <input asp-for="Description" class="form-control" placeholder="Optional description" />
+                </div>
+
+                <!-- Hidden CompanyId -->
+                <input type="hidden" asp-for="CompanyId" value="1" />
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-secondary">← Back</a>
+                    <button type="submit" class="btn btn-success">Save Transaction</button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,156 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.Unit>
+
+@{
+    ViewData["Title"] = "Units";
+    Layout = "_Layout";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="fw-semibold">Units</h4>
+
+            <button class="btn btn-primary rounded-pill px-4"
+                    data-bs-toggle="modal"
+                    data-bs-target="#unitModal">
+
+                <i class="fa fa-plus me-2"></i> Add Unit
+
+            </button>
+
+        </div>
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Unit Name</th>
+                    <th width="120">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td class="fw-semibold">@item.UnitName</td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-warning editBtn"
+                                    data-id="@item.UnitId"
+                                    data-name="@item.UnitName">
+
+                                <i class="fa fa-pen"></i>
+
+                            </button>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.UnitId"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this unit?')">
+
+                                <i class="fa fa-trash"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- UNIT MODAL -->
+
+<div class="modal fade" id="unitModal">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <form id="unitForm" method="post">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">Unit</h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="UnitId" name="UnitId" />
+
+                    <div class="mb-3">
+
+                        <label>Unit Name</label>
+
+                        <input type="text" id="UnitName" name="UnitName" class="form-control" required />
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="submit" class="btn btn-success">Save</button>
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    const form = document.getElementById("unitForm");
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+
+        btn.addEventListener("click", function () {
+
+            document.getElementById("UnitId").value = this.dataset.id;
+            document.getElementById("UnitName").value = this.dataset.name;
+
+            form.action = "/Units/Update";
+
+            new bootstrap.Modal(document.getElementById("unitModal")).show();
+
+        });
+
+    });
+
+    form.addEventListener("submit", function () {
+
+        if (document.getElementById("UnitId").value == "")
+            form.action = "/Units/Create";
+
+    });
+
+</script>

@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory System</title>
+
+    <!-- ✅ Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+            body {
+                margin: 0;
+                font-family: Segoe UI;
+                background: #f4f6f9;
+            }
+
+            .sidebar {
+                width: 250px;
+                height: 100vh;
+                position: fixed;
+                background: linear-gradient(180deg,#1d4fa3,#3c77d1);
+                color: white;
+                padding-top: 20px;
+                overflow-y: auto;
+            }
+
+                .sidebar h3 {
+                    text-align: center;
+                    margin-bottom: 20px;
+                }
+
+                .sidebar a {
+                    display: block;
+                    padding: 12px 20px;
+                    color: white;
+                    text-decoration: none;
+                    font-size: 14px;
+                    cursor: pointer;
+                }
+
+                    .sidebar a:hover {
+                        background: rgba(255,255,255,0.15);
+                    }
+
+                    /* Step headers */
+                    .sidebar a[data-bs-toggle] {
+                        font-weight: 600;
+                        background: rgba(0,0,0,0.1);
+                    }
+
+            /* Submenu */
+            .collapse a {
+                font-size: 13px;
+                padding-left: 35px;
+            }
+
+            .main-content {
+                margin-left: 250px;
+                padding: 20px;
+            }
+
+            .topbar {
+                background: white;
+                padding: 15px;
+                border-radius: 10px;
+                margin-bottom: 20px;
+            }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+    <div class="sidebar">
+
+        <h3>Inventory</h3>
+
+        <!-- STEP 1 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step1">Step 1 - Authentication ▾</a> *@
+        @* <div class="collapse" id="step1"> *@
+            <a asp-controller="Users" asp-action="Index">Users</a>
+            <a asp-controller="CompanyDetails" asp-action="Index">Company</a>
+            @* <a asp-controller="UserCompanies" asp-action="Index">User Companies</a> *@
+        @* </div> *@
+
+        <!-- STEP 2 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step2">Step 2 - System Setup ▾</a>
+        <div class="collapse" id="step2"> *@
+            @* <a asp-controller="FinancialYears" asp-action="Index">Financial Years</a> *@
+            @* <a asp-controller="InvoiceSettings" asp-action="Index">Invoice Settings</a> *@
+         @* </div> * *@
+        <!-- STEP 3 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step3">Step 3 - Masters ▾</a> *@
+        @* <div class="collapse" id="step3"> *@
+            <a asp-controller="Categories" asp-action="Index">Categories</a>
+            <a asp-controller="Brands" asp-action="Index">Brands</a>
+            <a asp-controller="Units" asp-action="Index">Units</a>
+            <a asp-controller="Warehouses" asp-action="Index">Warehouses</a>
+        @* </div> *@
+
+        <!-- STEP 4 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step4">Step 4 - Product Management ▾</a> *@
+        @* <div class="collapse" id="step4"> *@
+            <a asp-controller="Products" asp-action="Index">Products</a>
+            <a asp-controller="ProductVariants" asp-action="Index">ProductsVariants</a>
+        @* <a asp-controller="Ledgers" asp-action="Summary">Customer Balance</a> *@
+        @* </div> *@
+
+        <!-- STEP 5 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step5">Step 5 - Purchase ▾</a> *@
+        @* <div class="collapse" id="step5"> *@
+            <a asp-controller="Suppliers" asp-action="Index">Suppliers</a>
+            <a asp-controller="PurchaseInvoices" asp-action="Index">PurchaseInvoices</a>
+            <a asp-controller="PurchaseInvoiceItems" asp-action="Index">PurchaseInvoicesItems</a>
+        @* </div> *@
+
+        <!-- STEP 6 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step6">Step 6 - Inventory ▾</a> *@
+        @* <div class="collapse" id="step6"> *@
+            <a asp-controller="Batches" asp-action="Index">Batches</a>
+            <a asp-controller="SerialNumbers" asp-action="Index">Serial Numbers</a>
+            <a asp-controller="StockTransactions" asp-action="Index">Stock Transactions</a>
+        @* </div> *@
+
+        <!-- STEP 7 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step7">Step 7 - Sales ▾</a> *@
+        @* <div class="collapse" id="step7"> *@
+            <a asp-controller="Customers" asp-action="Index">Customers</a>
+            <a asp-controller="SalesInvoices" asp-action="Index">SalesInvoices</a>
+            <a asp-controller="SalesInvoiceItems" asp-action="Index">SalesInvoiceItems</a>
+            <a asp-controller="InvoicePayments" asp-action="Index">InvoicePayments</a>
+        @* </div> *@
+
+        <!-- STEP 8 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step8">Step 8 - Accounting ▾</a>
+        <div class="collapse" id="step8"> *@
+            @* <a asp-controller="Ledgers" asp-action="Index">Ledgers</a> *@
+            @* <a asp-controller="LedgerTransactions" asp-action="Index">Transactions</a> *@
+        @* </div> *@
+
+        <!-- STEP 9 -->
+        @* <a data-bs-toggle="collapse" data-bs-target="#step9">Step 9 - Expenses ▾</a> *@
+        @* <div class="collapse" id="step9"> *@
+            @* <a asp-controller="ExpenseHeads" asp-action="Index">Expense Heads</a> *@
+            @* <a asp-controller="Expenses" asp-action="Index">Expenses</a> *@
+        @* </div> *@
+
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="main-content">
+
+        <div class="topbar">
+            <h4>Welcome, Yashvi!</h4>
+            <small>Multi-Company Inventory Management System</small>
+        </div>
+
+        @RenderBody()
+
+    </div>
+
+    <!-- ✅ Bootstrap JS (REQUIRED for collapse) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ FIXED ERROR -->
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

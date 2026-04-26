@@ -1,0 +1,172 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid">
+
+    <!-- TOP CARDS -->
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Total Products</h6>
+                <h3 class="text-primary">@ViewBag.TotalProducts Items</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Total Sales</h6>
+                <h3 class="text-success">₹ @ViewBag.TotalSales</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3">
+                <h6>Total Purchase</h6>
+                <h3 class="text-danger">₹ @ViewBag.TotalPurchase</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHART -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-sm p-4">
+                <h5>Sales Overview</h5>
+                <canvas id="salesPurchaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA SECTION -->
+    <div class="row mt-4">
+
+        <!-- RECENT PURCHASES -->
+        <div class="col-md-8">
+            <div class="card shadow-sm p-4">
+                <h5>Recent Purchase Orders</h5>
+
+                <table class="table table-bordered mt-3">
+                    <thead>
+                        <tr>
+                            <th>PO Number</th>
+                            <th>Supplier</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in ViewBag.RecentPurchases)
+                        {
+                            <tr>
+                                <td>@item.InvoiceNumber</td>
+                                <td>@item.Supplier?.SupplierName</td>
+                                <td>@item.PurchaseDate?.ToString("dd-MMM-yyyy")</td>
+                                <td><span class="badge bg-success">Received</span></td>
+                                <td>₹ @item.GrandTotal</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="col-md-4">
+
+            <!-- LOW STOCK -->
+            <div class="card shadow-sm p-3 mb-3">
+                <h6>Low Stock Items</h6>
+
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.LowStock)
+                    {
+                        <li class="list-group-item">
+                            @item.Variant?.Product?.ProductName
+                            <span class="float-end text-danger">@item.QuantityAvailable Units</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <!-- LATEST INVOICES -->
+            <div class="card shadow-sm p-3">
+                <h6>Latest Invoices</h6>
+
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in ViewBag.LatestInvoices)
+                    {
+                        <li class="list-group-item">
+                            @item.InvoiceNumber / @item.Customer?.CustomerName
+                            <span class="float-end text-success">₹ @item.GrandTotal</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="row mt-4">
+
+        <div class="col-md-3">
+            <button class="btn btn-light shadow w-100">Add Product</button>
+        </div>
+
+        <div class="col-md-3">
+            <button class="btn btn-light shadow w-100">New Purchase</button>
+        </div>
+
+        <div class="col-md-3">
+            <button class="btn btn-light shadow w-100">Create Invoice</button>
+        </div>
+
+        <div class="col-md-3">
+            <button class="btn btn-light shadow w-100">Stock Transfer</button>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        const months = @Html.Raw(Json.Serialize(ViewBag.Months));
+        const sales = @Html.Raw(Json.Serialize(ViewBag.Sales));
+        const purchase = @Html.Raw(Json.Serialize(ViewBag.Purchase));
+
+        const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+        const ctx = document.getElementById('salesPurchaseChart');
+
+        new Chart(ctx, {
+        type: 'line',
+        data: {
+        labels: months.map(m => monthNames[m-1]),
+        datasets: [
+        {
+        label: 'Sales',
+        data: sales,
+        borderWidth: 3,
+        tension: 0.4
+        },
+        {
+        label: 'Purchase',
+        data: purchase,
+        borderWidth: 3,
+        tension: 0.4
+        }
+        ]
+        }
+        });
+    </script>
+}

@@ -1,0 +1,186 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.Warehouse>
+
+@{
+    ViewData["Title"] = "Warehouses";
+    Layout = "_Layout";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <h4 class="fw-semibold">Warehouses</h4>
+
+            <button class="btn btn-primary rounded-pill px-4"
+                    data-bs-toggle="modal"
+                    data-bs-target="#warehouseModal">
+
+                <i class="fa fa-plus me-2"></i> Add Warehouse
+
+            </button>
+
+        </div>
+
+        <div class="mb-3">
+            <input type="text" id="searchInput" class="form-control"
+                   placeholder="Search warehouse name or location...">
+        </div>
+        <table id="warehouseTable" class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Warehouse Name</th>
+                    <th>Location</th>
+                    <th width="120">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td class="fw-semibold">@item.WarehouseName</td>
+
+                        <td>@item.Location</td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-warning editBtn"
+                                    data-id="@item.WarehouseId"
+                                    data-name="@item.WarehouseName"
+                                    data-location="@item.Location">
+
+                                <i class="fa fa-pen"></i>
+
+                            </button>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.WarehouseId"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this warehouse?')">
+
+                                <i class="fa fa-trash"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+        <div class="modal fade" id="warehouseModal">
+
+            <div class="modal-dialog">
+
+                <div class="modal-content">
+
+                    <form id="warehouseForm" method="post">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Warehouse</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="WarehouseId" name="WarehouseId" />
+
+                            <div class="mb-3">
+                                <label>Warehouse Name</label>
+                                <input type="text" id="WarehouseName" name="WarehouseName" class="form-control" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Location</label>
+                                <input type="text" id="Location" name="Location" class="form-control" />
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+
+                            <button type="submit" class="btn btn-success">Save</button>
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+    const form = document.getElementById("warehouseForm");
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+
+        btn.addEventListener("click", function () {
+
+            document.getElementById("WarehouseId").value = this.dataset.id;
+            document.getElementById("WarehouseName").value = this.dataset.name;
+            document.getElementById("Location").value = this.dataset.location;
+
+            form.action = "/Warehouses/Update";
+
+            new bootstrap.Modal(document.getElementById("warehouseModal")).show();
+
+        });
+
+    });
+
+    form.addEventListener("submit", function () {
+
+        if (document.getElementById("WarehouseId").value == "")
+            form.action = "/Warehouses/Create";
+
+    });
+
+</script>
+<script>
+
+    const searchInput = document.getElementById("searchInput");
+
+    searchInput.addEventListener("keyup", function () {
+
+        let filter = searchInput.value.toLowerCase();
+        let rows = document.querySelectorAll("#warehouseTable tbody tr");
+
+        rows.forEach(row => {
+
+            let warehouseName = row.cells[0].textContent.toLowerCase();
+            let location = row.cells[1].textContent.toLowerCase();
+
+            if (
+                warehouseName.includes(filter) ||
+                location.includes(filter)
+            ) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+    });
+
+</script>

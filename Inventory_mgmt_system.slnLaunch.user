@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "D:\\Practice\\Inventory_mgmt_api\\Inventory_mgmt_api\\Inventory_mgmt_api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "Inventory_mgmt_system\\Inventory_mgmt_system.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

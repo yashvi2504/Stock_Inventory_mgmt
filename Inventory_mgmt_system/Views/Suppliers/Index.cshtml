@@ -1,0 +1,154 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.Supplier>
+
+@{
+    ViewData["Title"] = "Suppliers";
+    Layout = "_Layout";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h4>Suppliers</h4>
+
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#supplierModal">
+                Add Supplier
+            </button>
+        </div>
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>GST</th>
+                    <th width="120">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.SupplierName</td>
+                        <td>@item.Phone</td>
+                        <td>@item.Email</td>
+                        <td>@item.Address</td>
+                        <td>@item.Gstnumber</td>
+
+                        <td>
+                            <button class="btn btn-warning btn-sm editBtn"
+                                    data-id="@item.SupplierId"
+                                    data-name="@item.SupplierName"
+                                    data-phone="@item.Phone"
+                                    data-email="@item.Email"
+                                    data-address="@item.Address"
+                                    data-gst="@item.Gstnumber">
+                                Edit
+                            </button>
+
+                            <a asp-action="Delete"
+                                   asp-route-id="@item.SupplierId"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Delete this supplier?')">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- MODAL -->
+        <div class="modal fade" id="supplierModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <form id="supplierForm" method="post">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Supplier</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="SupplierId" name="SupplierId" />
+
+                            <div class="mb-3">
+                                <label>Name</label>
+                                <input type="text" id="SupplierName" name="SupplierName" class="form-control" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Phone</label>
+                                <input type="text" id="Phone" name="Phone" class="form-control" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Email</label>
+                                <input type="email" id="Email" name="Email" class="form-control" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Address</label>
+                                <textarea id="Address" name="Address" class="form-control"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>GST Number</label>
+                                <input type="text" id="Gstnumber" name="Gstnumber" class="form-control" />
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Save</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+
+    const form = document.getElementById("supplierForm");
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+
+    btn.addEventListener("click", function(){
+
+    document.getElementById("SupplierId").value = this.dataset.id;
+    document.getElementById("SupplierName").value = this.dataset.name;
+    document.getElementById("Phone").value = this.dataset.phone;
+    document.getElementById("Email").value = this.dataset.email;
+    document.getElementById("Address").value = this.dataset.address;
+    document.getElementById("Gstnumber").value = this.dataset.gst;
+
+    form.action = "/Suppliers/Update";
+
+    new bootstrap.Modal(document.getElementById("supplierModal")).show();
+    });
+
+    });
+
+    form.addEventListener("submit", function(){
+    if(document.getElementById("SupplierId").value === "")
+    form.action = "/Suppliers/Create";
+    });
+
+    });
+</script>

@@ -1,0 +1,98 @@
+﻿@model List<Inventory_mgmt_system.Models.FinancialYear>
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Select Financial Year</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+
+        body {
+            background: linear-gradient(135deg,#2c6ed5,#6aa7ff);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Segoe UI;
+        }
+
+        .year-container {
+            width: 800px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .year-card {
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+
+            .year-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            }
+
+        .select-btn {
+            background: #2c6ed5;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 20px;
+            color: white;
+        }
+
+            .select-btn:hover {
+                background: #1f57b5;
+            }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="year-container">
+
+        <h3 class="mb-4 text-center">Select Financial Year</h3>
+
+        <div class="row">
+
+            @foreach (var y in Model)
+            {
+                <div class="col-md-6 mb-3">
+
+                    <div class="year-card">
+
+                        <h5>@y.YearName</h5>
+
+                        <p class="text-muted">
+                            @y.StartDate?.ToString("dd MMM yyyy")
+                            -
+                            @y.EndDate?.ToString("dd MMM yyyy")
+                        </p>
+
+                        <a href="/FinancialYear/SetYear/@y.FinancialYearId"
+                           class="select-btn">
+                            Select
+                        </a>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</body>
+</html>

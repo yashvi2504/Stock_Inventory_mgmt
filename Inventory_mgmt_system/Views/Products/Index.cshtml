@@ -1,0 +1,195 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.Product>
+
+@{
+    ViewData["Title"] = "Products";
+    Layout = "_Layout";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h4>Products</h4>
+
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal">
+                Add Product
+            </button>
+        </div>
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Brand</th>
+                    <th>Unit</th>
+                    <th>Serial</th>
+                    <th width="120">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.Category?.CategoryName</td>
+                        <td>@item.Brand?.BrandName</td>
+                        <td>@item.Unit?.UnitName</td>
+
+                        <!-- ✅ FIXED -->
+                        <td>@(item.HasSerialNumber ? "Yes" : "No")</td>
+
+                        <td>
+                            <button class="btn btn-warning btn-sm editBtn"
+                                    data-id="@item.ProductId"
+                                    data-name="@item.ProductName"
+                                    data-category="@item.CategoryId"
+                                    data-brand="@item.BrandId"
+                                    data-unit="@item.UnitId"
+                                    data-serial="@item.HasSerialNumber.ToString().ToLower()"
+                                    data-desc="@item.Description">
+
+                                Edit
+                            </button>
+
+                            <a asp-action="Delete"
+                                   asp-route-id="@item.ProductId"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Delete this product?')">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- MODAL -->
+        <div class="modal fade" id="productModal">
+            <div class="modal-dialog">
+                <div class="modal-content">
+
+                    <form id="productForm" method="post">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Product</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <input type="hidden" id="ProductId" name="ProductId" />
+
+                            <div class="mb-3">
+                                <label>Product Name</label>
+                                <input type="text" id="ProductName" name="ProductName" class="form-control" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Category</label>
+                                <select id="CategoryId" name="CategoryId" class="form-control">
+                                    @foreach (var c in ViewBag.Categories)
+                                    {
+                                        <option value="@c.CategoryId">@c.CategoryName</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Brand</label>
+                                <select id="BrandId" name="BrandId" class="form-control">
+                                    @foreach (var b in ViewBag.Brands)
+                                    {
+                                        <option value="@b.BrandId">@b.BrandName</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Unit</label>
+                                <select id="UnitId" name="UnitId" class="form-control">
+                                    @foreach (var u in ViewBag.Units)
+                                    {
+                                        <option value="@u.UnitId">@u.UnitName</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <!-- ✅ CHECKBOX -->
+                            <div class="form-check mb-3">
+
+                                <input type="hidden" name="HasSerialNumber" value="false" />
+
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="HasSerialNumber"
+                                       name="HasSerialNumber"
+                                       value="true" />
+
+                                <label class="form-check-label">
+                                    Has Serial Number
+                                </label>
+
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Description</label>
+                                <textarea id="Description" name="Description" class="form-control"></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Save</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+
+    const form = document.getElementById("productForm");
+
+    document.querySelectorAll(".editBtn").forEach(btn => {
+
+    btn.addEventListener("click", function(){
+
+    document.getElementById("ProductId").value = this.dataset.id;
+    document.getElementById("ProductName").value = this.dataset.name;
+    document.getElementById("CategoryId").value = this.dataset.category;
+    document.getElementById("BrandId").value = this.dataset.brand;
+    document.getElementById("UnitId").value = this.dataset.unit;
+
+    // ✅ FINAL FIX
+    document.getElementById("HasSerialNumber").checked =
+    this.dataset.serial && this.dataset.serial.toLowerCase() === "true";
+
+    document.getElementById("Description").value = this.dataset.desc;
+
+    form.action = "/Products/Update";
+
+    new bootstrap.Modal(document.getElementById("productModal")).show();
+    });
+
+    });
+
+    form.addEventListener("submit", function(){
+    if(document.getElementById("ProductId").value === "")
+    form.action = "/Products/Create";
+    });
+
+    });
+</script>

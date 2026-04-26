@@ -1,0 +1,77 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.LedgerTransaction>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.TransactionDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TransactionType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReferenceId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DebitAmount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreditAmount)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Company)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Ledger)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.TransactionDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TransactionType)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ReferenceId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DebitAmount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CreditAmount)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Company.CompanyId)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Ledger.LedgerId)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.LedgerTransactionId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.LedgerTransactionId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.LedgerTransactionId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
