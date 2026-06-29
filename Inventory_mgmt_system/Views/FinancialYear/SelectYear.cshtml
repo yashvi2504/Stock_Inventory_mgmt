@@ -65,7 +65,10 @@
         <h3 class="mb-4 text-center">Select Financial Year</h3>
 
         <div class="row">
-
+            @if (Context.Session.GetString("Role") == "Admin")
+            {
+                <a href="/FinancialYear/Create" class="btn btn-primary">+ Add Year</a>
+            }
             @foreach (var y in Model)
             {
                 <div class="col-md-6 mb-3">

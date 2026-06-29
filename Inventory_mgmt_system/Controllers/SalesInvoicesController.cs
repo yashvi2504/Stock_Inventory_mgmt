@@ -1,94 +1,73 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Inventory_mgmt_system.Models;
+using System.Net.Http.Json;
 
 namespace Inventory_mgmt_system.Controllers
 {
     public class SalesInvoicesController : Controller
     {
-        private readonly ElectronicsInventoryDbContext _context;
+        private readonly HttpClient _httpClient;
 
-        public SalesInvoicesController(ElectronicsInventoryDbContext context)
+        public SalesInvoicesController(HttpClient httpClient)
         {
-            _context = context;
+            _httpClient = httpClient;
         }
 
-        // SHOW
-        public IActionResult Index()
+        private string apiUrl = "http://localhost:5292/api/SalesInvoicesApi";
+        private string customerApi = "http://localhost:5292/api/CustomersApi";
+
+        // ✅ INDEX
+        public async Task<IActionResult> Index()
         {
             int? companyId = HttpContext.Session.GetInt32("CompanyId");
+            int? yearId = HttpContext.Session.GetInt32("FinancialYearId");
 
-            var list = _context.SalesInvoices
-                .Where(s => s.CompanyId == companyId)
-                .Include(s => s.Customer)
-                .ToList();
+            if (companyId == null || yearId == null)
+                return RedirectToAction("Login", "Account");
 
-            ViewBag.Customers = _context.Customers
-                .Where(c => c.CompanyId == companyId)
-                .ToList();
+            // ✅ FIXED → using DTO
+            var sales = await _httpClient.GetFromJsonAsync<List<SalesInvoiceDto>>(
+                $"{apiUrl}?companyId={companyId}&yearId={yearId}");
 
-            return View(list);
+            var customers = await _httpClient.GetFromJsonAsync<List<Customer>>(
+                $"{customerApi}?companyId={companyId}");
+
+            ViewBag.Customers = customers ?? new List<Customer>();
+
+            return View(sales ?? new List<SalesInvoiceDto>());
         }
 
-        // CREATE
+        // ✅ CREATE
         [HttpPost]
-        public IActionResult Create(SalesInvoice invoice)
+        public async Task<IActionResult> Create(SalesInvoiceCreateDto invoice)
         {
             int? companyId = HttpContext.Session.GetInt32("CompanyId");
+            int? yearId = HttpContext.Session.GetInt32("FinancialYearId");
 
-            invoice.CompanyId = companyId ?? 0;
+            invoice.CompanyId = companyId.Value;
+            invoice.FinancialYearId = yearId.Value;
 
-            // 🔥 AUTO CALCULATION
-            invoice.GrandTotal =
-                (invoice.SubTotal ?? 0)
-                + (invoice.Gstamount ?? 0)
-                - (invoice.DiscountAmount ?? 0)
-                + (invoice.TransportCharges ?? 0);
-
-            _context.SalesInvoices.Add(invoice);
-            _context.SaveChanges();
-
-            return RedirectToAction("Index");
-        }
-
-        // UPDATE
-        [HttpPost]
-        public IActionResult Update(SalesInvoice invoice)
-        {
-            var existing = _context.SalesInvoices.Find(invoice.SalesInvoiceId);
-
-            if (existing != null)
+            var response = await _httpClient.PostAsJsonAsync(apiUrl, invoice);
+            if (!response.IsSuccessStatusCode)
             {
-                existing.CustomerId = invoice.CustomerId;
-                existing.InvoiceNumber = invoice.InvoiceNumber;
-                existing.InvoiceDate = invoice.InvoiceDate;
-                existing.SubTotal = invoice.SubTotal;
-                existing.Gstamount = invoice.Gstamount;
-                existing.DiscountAmount = invoice.DiscountAmount;
-                existing.TransportCharges = invoice.TransportCharges;
-
-                invoice.SubTotal = 0;
-                invoice.GrandTotal = 0;
-
-                existing.PaymentStatus = invoice.PaymentStatus;
-
-                _context.SaveChanges();
+                TempData["Error"] = await response.Content.ReadAsStringAsync();
+                return RedirectToAction("Index");
             }
 
             return RedirectToAction("Index");
         }
-
-        // DELETE
-        public IActionResult Delete(int id)
+        // ✅ UPDATE
+        [HttpPost]
+        public async Task<IActionResult> Update(SalesInvoice invoice)
         {
-            var item = _context.SalesInvoices.Find(id);
+            await _httpClient.PutAsJsonAsync($"{apiUrl}/{invoice.SalesInvoiceId}", invoice);
+            return RedirectToAction("Index");
+        }
 
-            if (item != null)
-            {
-                _context.SalesInvoices.Remove(item);
-                _context.SaveChanges();
-            }
-
+        // ✅ DELETE
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _httpClient.DeleteAsync($"{apiUrl}/{id}");
             return RedirectToAction("Index");
         }
     }

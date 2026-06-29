@@ -22,7 +22,7 @@ public partial class PurchaseInvoice
     public decimal? TransportCost { get; set; }
 
     public decimal? GrandTotal { get; set; }
-
+    public int? FinancialYearId { get; set; }
     public virtual Company Company { get; set; } = null!;
 
     public virtual ICollection<PurchaseInvoiceItem> PurchaseInvoiceItems { get; set; } = new List<PurchaseInvoiceItem>();

@@ -26,11 +26,18 @@ namespace Inventory_mgmt_system.Controllers
 
             return View(companies);
         }
-        public IActionResult SetCompany(int id)
+        public IActionResult Select(int id)
         {
             HttpContext.Session.SetInt32("CompanyId", id);
-
+            //return RedirectToAction("Index", "Dashboard");
             return RedirectToAction("SelectYear", "FinancialYear");
+
         }
+        //public IActionResult SetCompany(int id)
+        //{
+        //    HttpContext.Session.SetInt32("CompanyId", id);
+        //    return RedirectToAction("SelectYear", "FinancialYear");
+
+        //}
     }
 }

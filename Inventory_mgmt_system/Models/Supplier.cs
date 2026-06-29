@@ -18,6 +18,7 @@ public partial class Supplier
     public string? Address { get; set; }
 
     public string? Gstnumber { get; set; }
+    public decimal? OpeningBalance { get; set; }
 
     public virtual Company Company { get; set; } = null!;
 

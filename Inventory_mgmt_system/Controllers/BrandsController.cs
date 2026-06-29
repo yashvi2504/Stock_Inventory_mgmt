@@ -25,10 +25,12 @@ namespace Inventory_mgmt.Controllers
         // =========================
         public async Task<IActionResult> Index()
         {
-            ViewBag.Companies = _context.Companies.ToList();
+            int companyId =
+                HttpContext.Session.GetInt32("CompanyId") ?? 0;
 
             var brands = _context.Brands
-                .Include(b => b.Company);
+                .Include(b => b.Company)
+                .Where(x => x.CompanyId == companyId);
 
             return View(await brands.ToListAsync());
         }
@@ -40,6 +42,9 @@ namespace Inventory_mgmt.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Brand brand)
         {
+            brand.CompanyId =
+                HttpContext.Session.GetInt32("CompanyId") ?? 0;
+
             _context.Brands.Add(brand);
             await _context.SaveChangesAsync();
 
@@ -57,7 +62,9 @@ namespace Inventory_mgmt.Controllers
 
             if (existingBrand != null)
             {
-                existingBrand.CompanyId = brand.CompanyId;
+                existingBrand.CompanyId =
+    HttpContext.Session.GetInt32("CompanyId") ?? 0;
+                //existingBrand.CompanyId = brand.CompanyId;
                 existingBrand.BrandName = brand.BrandName;
                 existingBrand.ContactNumber = brand.ContactNumber;
                 existingBrand.Email = brand.Email;
@@ -73,7 +80,13 @@ namespace Inventory_mgmt.Controllers
         // =========================
         public async Task<IActionResult> Delete(int id)
         {
-            var brand = await _context.Brands.FindAsync(id);
+            int companyId =
+                HttpContext.Session.GetInt32("CompanyId") ?? 0;
+
+            var brand = await _context.Brands
+                .FirstOrDefaultAsync(x =>
+                    x.BrandId == id &&
+                    x.CompanyId == companyId);
 
             if (brand != null)
             {

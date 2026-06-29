@@ -12,20 +12,29 @@ public class ProductVariantsController : Controller
     }
 
     // SHOW
-    public IActionResult Index()
+    public IActionResult Index(string search)
     {
         int? companyId = HttpContext.Session.GetInt32("CompanyId");
 
-        var list = _context.ProductVariants
+        var variants = _context.ProductVariants
             .Where(p => p.CompanyId == companyId)
             .Include(p => p.Product)
-            .ToList();
+            .AsQueryable();
+
+        if (!string.IsNullOrEmpty(search))
+        {
+            variants = variants.Where(x =>
+                x.VariantName.Contains(search) ||
+                x.Product.ProductName.Contains(search));
+        }
+
+        ViewBag.Search = search;
 
         ViewBag.Products = _context.Products
             .Where(p => p.CompanyId == companyId)
             .ToList();
 
-        return View(list);
+        return View(variants.ToList());
     }
 
     // CREATE
@@ -35,7 +44,15 @@ public class ProductVariantsController : Controller
         int? companyId = HttpContext.Session.GetInt32("CompanyId");
 
         variant.CompanyId = companyId ?? 0;
+        var exists = _context.ProductVariants.Any(x =>
+    x.ProductId == variant.ProductId &&
+    x.VariantName == variant.VariantName &&
+    x.CompanyId == variant.CompanyId);
 
+        if (exists)
+        {
+            return BadRequest("Variant already exists for this product");
+        }
         _context.ProductVariants.Add(variant);
         _context.SaveChanges();
 

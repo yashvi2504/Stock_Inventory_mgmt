@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Inventory_mgmt_system.Models;
 
@@ -23,8 +24,9 @@ public partial class SalesInvoiceItem
 
     public decimal? LineTotal { get; set; }
     public virtual Batch? Batch { get; set; }
-
+    [JsonIgnore]
     public virtual SalesInvoice SalesInvoice { get; set; } = null!;
+    [JsonIgnore]
 
     public virtual ProductVariant Variant { get; set; } = null!;
 }

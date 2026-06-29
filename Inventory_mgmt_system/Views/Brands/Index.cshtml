@@ -83,7 +83,7 @@
 
         <div class="modal-content">
 
-            <form id="brandForm" method="post" action="/Brands/Create">
+            <form id="brandForm" method="post" action="/Brands/Create" novalidate>
 
                 @Html.AntiForgeryToken()
 
@@ -104,26 +104,39 @@
 
                     <div class="mb-3">
                         <label>Brand Name</label>
-
-                        <input type="text" id="BrandName" name="BrandName" class="form-control" required />
+                        <input type="text"
+                               id="BrandName"
+                               name="BrandName"
+                               class="form-control"
+                               required />
+                        @* <input type="text" id="BrandName" name="BrandName" class="form-control" required /> *@
                     </div>
 
                     <div class="mb-3">
                         <label>Contact Number</label>
-
-                        <input type="text" id="ContactNumber" name="ContactNumber" class="form-control" />
+                        <input type="text"
+                               id="ContactNumber"
+                               name="ContactNumber"
+                               class="form-control"
+                               pattern="[0-9]{10}"
+                               maxlength="10" />
+                        @* <input type="text" id="ContactNumber" name="ContactNumber" class="form-control" /> *@
                     </div>
 
                     <div class="mb-3">
                         <label>Email</label>
 
-                        <input type="text" id="Email" name="Email" class="form-control" />
+                        <input type="email" id="Email" name="Email" class="form-control" />
                     </div>
 
                     <div class="mb-3">
                         <label>GST Number</label>
-
-                        <input type="text" id="Gstnumber" name="Gstnumber" class="form-control" />
+                        <input type="text"
+                               id="Gstnumber"
+                               name="Gstnumber"
+                               class="form-control"
+                               maxlength="15" />
+                        @* <input type="text" id="Gstnumber" name="Gstnumber" class="form-control" /> *@
                     </div>
 
                 </div>
@@ -147,33 +160,81 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
 
     const form = document.getElementById("brandForm");
 
     document.querySelectorAll(".editBtn").forEach(btn => {
 
-        btn.addEventListener("click", function () {
+    btn.addEventListener("click", function () {
 
-            document.getElementById("BrandId").value = this.dataset.id;
-            document.getElementById("BrandName").value = this.dataset.name;
-            document.getElementById("ContactNumber").value = this.dataset.contact;
-            document.getElementById("Email").value = this.dataset.email;
-            document.getElementById("Gstnumber").value = this.dataset.gst;
+    document.getElementById("BrandId").value = this.dataset.id;
+    document.getElementById("BrandName").value = this.dataset.name;
+    document.getElementById("ContactNumber").value = this.dataset.contact;
+    document.getElementById("Email").value = this.dataset.email;
+    document.getElementById("Gstnumber").value = this.dataset.gst;
 
-            form.action = "/Brands/Update";
+    form.action = "/Brands/Update";
 
-            new bootstrap.Modal(document.getElementById("brandModal")).show();
-
-        });
+    new bootstrap.Modal(
+    document.getElementById("brandModal")
+    ).show();
 
     });
 
-    form.addEventListener("submit", function () {
+    });
 
-        if (document.getElementById("BrandId").value == "")
-            form.action = "/Brands/Create";
+    form.addEventListener("submit", function (e) {
+
+    let brandName =
+    document.getElementById("BrandName").value.trim();
+
+    let contact =
+    document.getElementById("ContactNumber").value.trim();
+
+    let gst =
+    document.getElementById("Gstnumber").value.trim();
+
+    if (brandName === "") {
+
+    alert("Brand Name is required");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    if (
+    contact !== "" &&
+    !/^[0-9]{10}$/.test(contact)
+    ) {
+
+    alert("Contact Number must be exactly 10 digits");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    if (
+    gst !== "" &&
+    gst.length !== 15
+    ) {
+
+    alert("GST Number must be exactly 15 characters");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    if (
+    document.getElementById("BrandId").value == ""
+    ) {
+
+    form.action = "/Brands/Create";
+
+    }
 
     });
 

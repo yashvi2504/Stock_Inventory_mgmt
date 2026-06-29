@@ -1,72 +1,25 @@
 ﻿@model Inventory_mgmt_system.Models.Ledger
 
-@{
-    ViewData["Title"] = "Create Ledger";
-}
+<h2>Create Ledger</h2>
 
-<div class="container mt-4">
+<form asp-action="Create" method="post">
 
-    <div class="card shadow rounded-3">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">Create Ledger</h4>
-        </div>
+    <label>Company</label>
+    <select asp-for="CompanyId" asp-items="ViewBag.CompanyId" class="form-control"></select>
 
-        <div class="card-body">
+    <label>Ledger Name</label>
+    <input asp-for="LedgerName" class="form-control" />
 
-            <form asp-action="Create">
+    <label>Ledger Type</label>
+    <input asp-for="LedgerType" class="form-control" />
 
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <label>Opening Balance</label>
+    <input asp-for="OpeningBalance" class="form-control" />
 
-                <!-- Company -->
-                <div class="mb-3">
-                    <label asp-for="CompanyId" class="form-label"></label>
-                    <select asp-for="CompanyId" class="form-select" asp-items="ViewBag.CompanyId">
-                        <option value="">-- Select Company --</option>
-                    </select>
-                </div>
+    <label>ReferenceId</label>
+    <input asp-for="ReferenceId" class="form-control" />
 
-                <!-- Ledger Name -->
-                <div class="mb-3">
-                    <label asp-for="LedgerName" class="form-label"></label>
-                    <input asp-for="LedgerName" class="form-control" placeholder="Enter Ledger Name" />
-                    <span asp-validation-for="LedgerName" class="text-danger"></span>
-                </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Create</button>
 
-                <!-- Ledger Type -->
-                <div class="mb-3">
-                    <label asp-for="LedgerType" class="form-label"></label>
-                    <select asp-for="LedgerType" class="form-select">
-                        <option value="">-- Select Type --</option>
-                        <option value="Customer">Customer</option>
-                        <option value="Supplier">Supplier</option>
-                        <option value="Expense">Expense</option>
-                    </select>
-                    <span asp-validation-for="LedgerType" class="text-danger"></span>
-                </div>
-
-                <!-- Reference -->
-                <div class="mb-3">
-                    <label asp-for="ReferenceId" class="form-label"></label>
-                    <input asp-for="ReferenceId" class="form-control" placeholder="Optional Reference ID" />
-                    <span asp-validation-for="ReferenceId" class="text-danger"></span>
-                </div>
-
-                <!-- Opening Balance -->
-                <div class="mb-3">
-                    <label asp-for="OpeningBalance" class="form-label"></label>
-                    <input asp-for="OpeningBalance" class="form-control" placeholder="Enter Opening Balance" />
-                    <span asp-validation-for="OpeningBalance" class="text-danger"></span>
-                </div>
-
-                <!-- Buttons -->
-                <div class="d-flex justify-content-between">
-                    <a asp-action="Index" class="btn btn-secondary">← Back</a>
-                    <button type="submit" class="btn btn-success">Save Ledger</button>
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-
-</div>
+</form>

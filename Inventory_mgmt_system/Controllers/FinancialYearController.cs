@@ -44,30 +44,84 @@ namespace Inventory_mgmt_system.Controllers
             return View(financialYear);
         }
 
-        // GET: FinancialYears/Create
+        //// GET: FinancialYears/Create
+        //public IActionResult Create()
+        //{
+        //    ViewData["CompanyId"] = new SelectList(_context.Companies, "CompanyId", "CompanyId");
+        //    return View();
+        //}
+
+        //// POST: FinancialYears/Create
+        //// To protect from overposting attacks, enable the specific properties you want to bind to.
+        //// For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        ////[HttpPost]
+        ////[ValidateAntiForgeryToken]
+        ////public async Task<IActionResult> Create([Bind("FinancialYearId,CompanyId,YearName,StartDate,EndDate,IsActive")] FinancialYear financialYear)
+        ////{
+        ////    if (ModelState.IsValid)
+        ////    {
+        ////        _context.Add(financialYear);
+        ////        await _context.SaveChangesAsync();
+        ////        return RedirectToAction(nameof(Index));
+        ////    }
+        ////    ViewData["CompanyId"] = new SelectList(_context.Companies, "CompanyId", "CompanyId", financialYear.CompanyId);
+        ////    return View(financialYear);
+        ////}
+        //[HttpPost]
+        //public IActionResult Create(FinancialYear financialYear)
+        //{
+        //    int? companyId = HttpContext.Session.GetInt32("CompanyId");
+
+        //    financialYear.CompanyId = companyId ?? 0;
+
+        //    // ❗ MAKE OLD YEARS INACTIVE
+        //    var oldYears = _context.FinancialYears
+        //        .Where(x => x.CompanyId == financialYear.CompanyId && x.IsActive == true)
+        //        .ToList();
+
+        //    foreach (var y in oldYears)
+        //    {
+        //        y.IsActive = false;
+        //    }
+
+        //    // ✅ NEW YEAR ACTIVE
+        //    financialYear.IsActive = true;
+
+        //    _context.FinancialYears.Add(financialYear);
+        //    _context.SaveChanges();
+
+        //    return RedirectToAction("SelectYear");
+        //}
+        // SHOW FORM
         public IActionResult Create()
         {
-            ViewData["CompanyId"] = new SelectList(_context.Companies, "CompanyId", "CompanyId");
             return View();
         }
 
-        // POST: FinancialYears/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // SAVE NEW YEAR
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("FinancialYearId,CompanyId,YearName,StartDate,EndDate,IsActive")] FinancialYear financialYear)
+        public IActionResult Create(FinancialYear fy)
         {
-            if (ModelState.IsValid)
-            {
-                _context.Add(financialYear);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["CompanyId"] = new SelectList(_context.Companies, "CompanyId", "CompanyId", financialYear.CompanyId);
-            return View(financialYear);
-        }
+            int companyId = HttpContext.Session.GetInt32("CompanyId") ?? 0;
 
+            // ❗ deactivate old years
+            var oldYears = _context.FinancialYears
+                .Where(x => x.CompanyId == companyId);
+
+            foreach (var y in oldYears)
+            {
+                y.IsActive = false;
+            }
+
+            // ✅ new year
+            fy.CompanyId = companyId;
+            fy.IsActive = true;
+
+            _context.FinancialYears.Add(fy);
+            _context.SaveChanges();
+
+            return RedirectToAction("SelectYear");
+        }
         // GET: FinancialYears/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {

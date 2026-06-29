@@ -10,6 +10,35 @@
                 Add Customer
             </button>
         </div>
+        <form method="get" class="mb-3">
+
+            <div class="row">
+
+                <div class="col-md-4">
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control"
+                           placeholder="Search Customer Name" />
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Search
+                    </button>
+                </div>
+
+                <div class="col-md-2">
+                    <a asp-action="Index"
+                           class="btn btn-secondary">
+                        Clear
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
 
         <table class="table table-bordered">
             <thead class="table-light">
@@ -63,7 +92,7 @@
             <div class="modal-dialog">
                 <div class="modal-content">
 
-                    <form id="customerForm" method="post">
+                    <form id="customerForm" method="post" novalidate>
 
                         <div class="modal-header">
                             <h5 class="modal-title">Customer</h5>
@@ -81,12 +110,17 @@
 
                             <div class="mb-3">
                                 <label>Phone</label>
-                                <input type="text" id="Phone" name="Phone" class="form-control" />
+                                @* <input type="text" id="Phone" name="Phone" class="form-control" /> *@
+                                <input type="text"
+                                       id="Phone"
+                                       name="Phone"
+                                       class="form-control"
+                                       maxlength="10" required/>
                             </div>
 
                             <div class="mb-3">
                                 <label>Email</label>
-                                <input type="email" id="Email" name="Email" class="form-control" />
+                                <input type="email" id="Email" name="Email" class="form-control" required />
                             </div>
 
                             <div class="mb-3">
@@ -96,7 +130,12 @@
 
                             <div class="mb-3">
                                 <label>GST Number</label>
-                                <input type="text" id="Gstnumber" name="Gstnumber" class="form-control" />
+                                @* <input? type="text" id="Gstnumber" name="Gstnumber" class="form-control" /> *@
+                                <input type="text"
+                                       id="Gstnumber"
+                                       name="Gstnumber"
+                                       class="form-control"
+                                       maxlength="15" required />
                             </div>
 
                             <div class="mb-3">
@@ -124,37 +163,306 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
 <script>
-    document.addEventListener("DOMContentLoaded", function(){
+document.addEventListener("DOMContentLoaded", function () {
 
-        const form = document.getElementById("customerForm");
+    const form = document.getElementById("customerForm");
 
-        // EDIT
-        document.querySelectorAll(".editBtn").forEach(btn => {
-            btn.addEventListener("click", function(){
+    // EDIT BUTTON
+    document.querySelectorAll(".editBtn").forEach(btn => {
 
-                document.getElementById("CustomerId").value = this.dataset.id;
-                document.getElementById("CustomerName").value = this.dataset.name;
-                document.getElementById("Phone").value = this.dataset.phone;
-                document.getElementById("Email").value = this.dataset.email;
-                document.getElementById("Address").value = this.dataset.address;
-                document.getElementById("Gstnumber").value = this.dataset.gst;
-                document.getElementById("CreditLimit").value = this.dataset.credit;
-                document.getElementById("OpeningBalance").value = this.dataset.opening;
+        btn.addEventListener("click", function () {
 
-                form.action = "/Customers/Update";
+            document.getElementById("CustomerId").value = this.dataset.id;
+            document.getElementById("CustomerName").value = this.dataset.name;
+            document.getElementById("Phone").value = this.dataset.phone;
+            document.getElementById("Email").value = this.dataset.email;
+            document.getElementById("Address").value = this.dataset.address;
+            document.getElementById("Gstnumber").value = this.dataset.gst;
+            document.getElementById("CreditLimit").value = this.dataset.credit;
+            document.getElementById("OpeningBalance").value = this.dataset.opening;
 
-                new bootstrap.Modal(document.getElementById("customerModal")).show();
-            });
-        });
+            form.action = "/Customers/Update";
 
-        // ADD NEW FIX
-        document.querySelector('[data-bs-target="#customerModal"]').addEventListener("click", function(){
-            form.reset();
-            document.getElementById("CustomerId").value = "";
-            form.action = "/Customers/Create";
+            new bootstrap.Modal(
+                document.getElementById("customerModal")
+            ).show();
+
         });
 
     });
+
+    // ADD BUTTON
+    const addBtn =
+        document.querySelector('[data-bs-target="#customerModal"]');
+
+    if (addBtn) {
+
+        addBtn.addEventListener("click", function () {
+
+            form.reset();
+
+            document.getElementById("CustomerId").value = "";
+
+            form.action = "/Customers/Create";
+
+        });
+
+    }
+
+    // VALIDATION
+    form.addEventListener("submit", function (e) {
+
+        let customerName =
+            document.getElementById("CustomerName").value.trim();
+
+        let phone =
+            document.getElementById("Phone").value.trim();
+
+        let email =
+            document.getElementById("Email").value.trim();
+
+        let gst =
+            document.getElementById("Gstnumber").value.trim();
+
+        let credit =
+            document.getElementById("CreditLimit").value.trim();
+
+        let opening =
+            document.getElementById("OpeningBalance").value.trim();
+
+        // Customer Name Required
+        if (customerName === "") {
+
+            alert("Customer Name is required");
+
+            e.preventDefault();
+
+            return;
+        }
+
+        // Phone Validation
+      if (phone === "") {
+
+    alert("Phone Number is required");
+
+    e.preventDefault();
+
+    return;
+}
+
+if (!/^[0-9]{10}$/.test(phone)) {
+
+    alert("Phone Number must be exactly 10 digits");
+
+    e.preventDefault();
+
+    return;
+}{
+
+            alert("Phone Number must be exactly 10 digits");
+
+            e.preventDefault();
+
+            return;
+        }
+
+
+        // GST Validation
+      if (gst === "") {
+
+    alert("GST Number is required");
+
+    e.preventDefault();
+
+    return;
+}
+
+if (gst.length !== 15) {
+
+    alert("GST Number must be exactly 15 characters");
+
+    e.preventDefault();
+
+    return;
+} {
+
+            alert("GST Number must be exactly 15 characters");
+
+            e.preventDefault();
+
+            return;
+        }
+
+        // Credit Limit Validation
+        if (
+            credit !== "" &&
+            parseFloat(credit) < 0
+        ) {
+
+            alert("Credit Limit cannot be negative");
+
+            e.preventDefault();
+
+            return;
+        }
+
+        // Opening Balance Validation
+        if (
+            opening !== "" &&
+            parseFloat(opening) < 0
+        ) {
+
+            alert("Opening Balance cannot be negative");
+
+            e.preventDefault();
+
+            return;
+        }
+
+    });
+
+});
 </script>
+@* 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("customerForm");
+
+    // EDIT
+    document.querySelectorAll(".editBtn").forEach(btn => {
+
+    btn.addEventListener("click", function () {
+
+    document.getElementById("CustomerId").value = this.dataset.id;
+    document.getElementById("CustomerName").value = this.dataset.name;
+    document.getElementById("Phone").value = this.dataset.phone;
+    document.getElementById("Email").value = this.dataset.email;
+    document.getElementById("Address").value = this.dataset.address;
+    document.getElementById("Gstnumber").value = this.dataset.gst;
+    document.getElementById("CreditLimit").value = this.dataset.credit;
+    document.getElementById("OpeningBalance").value = this.dataset.opening;
+
+    form.action = "/Customers/Update";
+
+    new bootstrap.Modal(
+    document.getElementById("customerModal")
+    ).show();
+    });
+
+    });
+
+    // ADD NEW
+    const addBtn =
+    document.querySelector('[data-bs-target="#customerModal"]');
+
+    if (addBtn) {
+
+    addBtn.addEventListener("click", function () {
+
+    // form.reset();
+
+    // document.getElementById("CustomerId").value = "";
+
+    // form.action = "/Customers/Create";
+
+    // });
+
+    }
+
+    form.reset();
+
+    document.getElementById("CustomerId").value = "";
+
+    form.action = "/Customers/Create";
+    });
+
+    // VALIDATION
+    form.addEventListener("submit", function (e) {
+    alert("Validation Running");
+
+    // let customerName =
+    // document.getElementById("CustomerName").value.trim();
+
+    let customerName =
+    document.getElementById("CustomerName").value.trim();
+
+    let phone =
+    document.getElementById("Phone").value.trim();
+
+    let gst =
+    document.getElementById("Gstnumber").value.trim();
+
+    let credit =
+    document.getElementById("CreditLimit").value.trim();
+
+    let opening =
+    document.getElementById("OpeningBalance").value.trim();
+
+    // Customer Name
+    if (customerName === "") {
+
+    alert("Customer Name is required");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    // Phone Validation
+    if (
+    phone !== "" &&
+    !/^[0-9]{10}$/.test(phone)
+    ) {
+
+    alert("Phone Number must be exactly 10 digits");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    // GST Validation
+    if (
+    gst !== "" &&
+    gst.length !== 15
+    ) {
+
+    alert("GST Number must be exactly 15 characters");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    // Credit Limit Validation
+    if (
+    credit !== "" &&
+    parseFloat(credit) < 0
+    ) {
+
+    alert("Credit Limit cannot be negative");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    // Opening Balance Validation
+    if (
+    opening !== "" &&
+    parseFloat(opening) < 0
+    ) {
+
+    alert("Opening Balance cannot be negative");
+
+    e.preventDefault();
+
+    return;
+    }
+
+    });
+
+    });
+</script> *@

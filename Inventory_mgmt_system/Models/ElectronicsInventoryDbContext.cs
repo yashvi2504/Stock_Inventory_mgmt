@@ -18,10 +18,13 @@ public partial class ElectronicsInventoryDbContext : DbContext
     public virtual DbSet<Batch> Batches { get; set; }
 
     public virtual DbSet<Brand> Brands { get; set; }
-
+    public virtual DbSet<SupplierPayment> SupplierPayments { get; set; }
     public virtual DbSet<Category> Categories { get; set; }
 
     public virtual DbSet<Company> Companies { get; set; }
+    public virtual DbSet<SalesReturn> SalesReturns { get; set; }
+
+    public virtual DbSet<SalesReturnItem> SalesReturnItems { get; set; }
 
     public virtual DbSet<Customer> Customers { get; set; }
 

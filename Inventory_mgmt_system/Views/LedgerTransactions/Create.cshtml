@@ -1,70 +1,50 @@
 ﻿@model Inventory_mgmt_system.Models.LedgerTransaction
 
-@{
-    ViewData["Title"] = "Create Transaction";
-}
+<h2>Add Transaction</h2>
 
-<div class="container mt-4">
+<form asp-action="Create" method="post">
 
-    <div class="card shadow rounded-3">
-        <div class="card-header bg-primary text-white">
-            <h4 class="mb-0">Create Ledger Transaction</h4>
-        </div>
+    <label>Company</label>
+    <select asp-for="CompanyId" asp-items="ViewBag.CompanyId" class="form-control"></select>
 
-        <div class="card-body">
+    <label>Ledger</label>
+    <select asp-for="LedgerId" asp-items="ViewBag.LedgerId" class="form-control"></select>
 
-            <form asp-action="Create">
+    <label>Type</label>
+    <select id="type" class="form-control">
+        <option value="Debit">Debit</option>
+        <option value="Credit">Credit</option>
+    </select>
 
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+    <label>Amount</label>
+    <input type="number" id="amount" class="form-control" required />
 
-                <!-- Ledger -->
-                <div class="mb-3">
-                    <label asp-for="LedgerId" class="form-label">Customer</label>
-                    <select asp-for="LedgerId" class="form-select" asp-items="ViewBag.LedgerId">
-                        <option value="">-- Select Customer --</option>
-                    </select>
-                </div>
+    <input type="hidden" asp-for="DebitAmount" />
+    <input type="hidden" asp-for="CreditAmount" />
+    <input type="hidden" asp-for="TransactionType" />
 
-                <!-- Transaction Type -->
-                <div class="mb-3">
-                    <label asp-for="TransactionType" class="form-label"></label>
-                    <select asp-for="TransactionType" class="form-select">
-                        <option value="">-- Select Type --</option>
-                        <option value="Debit">Debit (Customer has to pay)</option>
-                        <option value="Credit">Credit (Customer paid)</option>
-                    </select>
-                </div>
+    <label>Description</label>
+    <input asp-for="Description" class="form-control" />
 
-                <!-- Debit -->
-                <div class="mb-3">
-                    <label asp-for="DebitAmount" class="form-label"></label>
-                    <input asp-for="DebitAmount" class="form-control" placeholder="Enter Debit Amount" />
-                </div>
+    <br />
+    <button type="submit" class="btn btn-primary">Save</button>
 
-                <!-- Credit -->
-                <div class="mb-3">
-                    <label asp-for="CreditAmount" class="form-label"></label>
-                    <input asp-for="CreditAmount" class="form-control" placeholder="Enter Credit Amount" />
-                </div>
+</form>
 
-                <!-- Description -->
-                <div class="mb-3">
-                    <label asp-for="Description" class="form-label"></label>
-                    <input asp-for="Description" class="form-control" placeholder="Optional description" />
-                </div>
+<script>
+    document.querySelector("form").addEventListener("submit", function () {
 
-                <!-- Hidden CompanyId -->
-                <input type="hidden" asp-for="CompanyId" value="1" />
+        let type = document.getElementById("type").value;
+        let amount = document.getElementById("amount").value;
 
-                <!-- Buttons -->
-                <div class="d-flex justify-content-between">
-                    <a asp-action="Index" class="btn btn-secondary">← Back</a>
-                    <button type="submit" class="btn btn-success">Save Transaction</button>
-                </div>
+        document.querySelector("[name='TransactionType']").value = type;
 
-            </form>
-
-        </div>
-    </div>
-
-</div>
+        if (type === "Debit") {
+            document.querySelector("[name='DebitAmount']").value = amount;
+            document.querySelector("[name='CreditAmount']").value = 0;
+        } else {
+            document.querySelector("[name='CreditAmount']").value = amount;
+            document.querySelector("[name='DebitAmount']").value = 0;
+        }
+    });
+</script>

@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Inventory_mgmt_system.Models;
-
 public class PurchaseInvoiceItemsController : Controller
 {
     private readonly ElectronicsInventoryDbContext _context;
@@ -11,8 +10,7 @@ public class PurchaseInvoiceItemsController : Controller
         _context = context;
     }
 
-    // ================== SHOW ==================
-    public IActionResult Index()
+    public IActionResult Index(int? invoiceId)
     {
         int? companyId = HttpContext.Session.GetInt32("CompanyId");
 
@@ -20,24 +18,16 @@ public class PurchaseInvoiceItemsController : Controller
             .Include(x => x.PurchaseInvoice)
             .Include(x => x.Variant)
             .ThenInclude(v => v.Product)
+            .Where(x => invoiceId == null || x.PurchaseInvoiceId == invoiceId)
             .ToList();
+
+        ViewBag.InvoiceId = invoiceId;
 
         ViewBag.Invoices = _context.PurchaseInvoices
             .Where(x => x.CompanyId == companyId)
             .ToList();
 
-        // 🔥 PRODUCTS WITHOUT VARIANTS
-        var products = _context.Products
-            .Where(p => p.CompanyId == companyId &&
-                !_context.ProductVariants.Any(v => v.ProductId == p.ProductId))
-            .Select(p => new
-            {
-                Id = p.ProductId,
-                Name = p.ProductName,
-                Type = "Product"
-            });
-
-        // 🔥 VARIANTS
+        // SAME AS YOUR CODE (KEEP THIS)
         var variants = _context.ProductVariants
             .Include(v => v.Product)
             .Where(v => v.CompanyId == companyId)
@@ -45,65 +35,73 @@ public class PurchaseInvoiceItemsController : Controller
             {
                 Id = v.VariantId,
                 Name = v.Product.ProductName + " - " + v.VariantName,
-                Type = "Variant"
+                Price = (decimal?)v.PurchasePrice,
+                Gst = (decimal?)v.Gst
             });
 
-        ViewBag.Items = products.Concat(variants).ToList();
+        var products = _context.Products
+            .Where(p => p.CompanyId == companyId &&
+                !_context.ProductVariants.Any(v => v.ProductId == p.ProductId))
+            .Select(p => new
+            {
+                Id = p.ProductId,
+                Name = p.ProductName,
+                Price = (decimal?)0,
+                Gst = (decimal?)0
+            });
+
+        ViewBag.Items = variants.Concat(products).ToList();
 
         return View(data);
     }
-
-    // ================== CREATE ==================
+    // 🔥 CREATE (MOST IMPORTANT)
     [HttpPost]
-    public IActionResult Create(int ItemId, PurchaseInvoiceItem item)
+    public IActionResult Create(PurchaseInvoiceItem item)
     {
         var invoice = _context.PurchaseInvoices
             .FirstOrDefault(x => x.PurchaseInvoiceId == item.PurchaseInvoiceId);
 
-        int companyId = invoice?.CompanyId ?? 0;
+        int companyId = invoice.CompanyId;
 
-        // 🔥 CHECK VARIANT OR PRODUCT
-        var variant = _context.ProductVariants.Find(ItemId);
+        // 🔥 CHECK: does variant exist?
+        var variant = _context.ProductVariants
+            .FirstOrDefault(v => v.VariantId == item.VariantId);
 
-        if (variant != null)
+        if (variant == null)
         {
-            item.VariantId = variant.VariantId;
-        }
-        else
-        {
-            // PRODUCT SELECTED → CREATE AUTO VARIANT
-            var newVariant = new ProductVariant()
+            // 👉 THIS IS PRODUCT → create variant
+
+            var newVariant = new ProductVariant
             {
-                ProductId = ItemId,
-                VariantName = "Auto",
-                CompanyId = companyId
+                ProductId = item.VariantId, // product id comes here
+                CompanyId = companyId,
+                VariantName = "Default",
+                SellingPrice = item.Rate ?? 0,
+                Gst = item.Gstpercent ?? 0
             };
 
             _context.ProductVariants.Add(newVariant);
             _context.SaveChanges();
 
+            // 👉 replace productId with real VariantId
             item.VariantId = newVariant.VariantId;
         }
 
-        // 🔥 CALCULATE
+        // ✅ CALCULATE
         item.LineTotal =
-            (item.Quantity ?? 0) *
-            (item.Rate ?? 0) *
-            (1 + (item.Gstpercent ?? 0) / 100);
+      (item.Quantity ?? 0) *
+      (item.Rate ?? 0);
 
-        // 1️⃣ SAVE ITEM
         _context.PurchaseInvoiceItems.Add(item);
         _context.SaveChanges();
 
-        // 2️⃣ CREATE BATCH
-        var batch = new Batch()
+        // ✅ BATCH
+        var batch = new Batch
         {
             CompanyId = companyId,
             VariantId = item.VariantId,
             BatchNumber = "BATCH-" + DateTime.Now.Ticks,
             PurchaseInvoiceId = item.PurchaseInvoiceId,
-            MfgDate = DateOnly.FromDateTime(DateTime.Now),
-            ExpiryDate = DateOnly.FromDateTime(DateTime.Now.AddYears(1)),
             QuantityPurchased = item.Quantity,
             QuantityAvailable = item.Quantity
         };
@@ -111,14 +109,13 @@ public class PurchaseInvoiceItemsController : Controller
         _context.Batches.Add(batch);
         _context.SaveChanges();
 
-        // 3️⃣ STOCK TRANSACTION
-        var stock = new StockTransaction()
+        // ✅ STOCK
+        var stock = new StockTransaction
         {
             CompanyId = companyId,
             VariantId = item.VariantId,
             BatchId = batch.BatchId,
             TransactionType = "Purchase",
-            ReferenceId = item.PurchaseInvoiceId,
             QuantityIn = item.Quantity,
             QuantityOut = 0,
             TransactionDate = DateTime.Now
@@ -127,10 +124,11 @@ public class PurchaseInvoiceItemsController : Controller
         _context.StockTransactions.Add(stock);
         _context.SaveChanges();
 
-        return RedirectToAction("Index");
-    }
+        UpdatePurchaseTotal(item.PurchaseInvoiceId);
 
-    // ================== UPDATE ==================
+        return RedirectToAction("Index", new { invoiceId = item.PurchaseInvoiceId });
+    }
+    // 🔥 UPDATE
     [HttpPost]
     public IActionResult Update(PurchaseInvoiceItem item)
     {
@@ -148,23 +146,75 @@ public class PurchaseInvoiceItemsController : Controller
                 (item.Rate ?? 0) *
                 (1 + (item.Gstpercent ?? 0) / 100);
 
+            // 🔥 UPDATE BATCH ALSO
+            var batch = _context.Batches
+                .FirstOrDefault(b => b.PurchaseInvoiceId == existing.PurchaseInvoiceId
+                                  && b.VariantId == existing.VariantId);
+
+            if (batch != null)
+            {
+                batch.QuantityPurchased = item.Quantity;
+                batch.QuantityAvailable = item.Quantity;
+            }
+
             _context.SaveChanges();
+
+            UpdatePurchaseTotal(existing.PurchaseInvoiceId);
         }
 
         return RedirectToAction("Index");
     }
 
-    // ================== DELETE ==================
+    // 🔥 DELETE
     public IActionResult Delete(int id)
     {
         var item = _context.PurchaseInvoiceItems.Find(id);
 
         if (item != null)
         {
+            var batch = _context.Batches
+                .FirstOrDefault(b => b.PurchaseInvoiceId == item.PurchaseInvoiceId
+                                  && b.VariantId == item.VariantId);
+
+            if (batch != null)
+                _context.Batches.Remove(batch);
+
             _context.PurchaseInvoiceItems.Remove(item);
             _context.SaveChanges();
+
+            UpdatePurchaseTotal(item.PurchaseInvoiceId);
         }
 
         return RedirectToAction("Index");
+    }
+
+    // 🔥 TOTAL CALCULATION
+    private void UpdatePurchaseTotal(int invoiceId)
+    {
+        var invoice = _context.PurchaseInvoices
+            .FirstOrDefault(x => x.PurchaseInvoiceId == invoiceId);
+
+        if (invoice != null)
+        {
+            decimal subTotal = _context.PurchaseInvoiceItems
+                .Where(x => x.PurchaseInvoiceId == invoiceId)
+                .Sum(x => (x.Quantity ?? 0) * (x.Rate ?? 0));
+
+            decimal gstAmount = _context.PurchaseInvoiceItems
+                .Where(x => x.PurchaseInvoiceId == invoiceId)
+                .Sum(x =>
+                    ((x.Quantity ?? 0) * (x.Rate ?? 0))
+                    * (x.Gstpercent ?? 0) / 100);
+
+            invoice.SubTotal = subTotal;
+            invoice.Gstamount = gstAmount;
+
+            invoice.GrandTotal =
+                subTotal +
+                gstAmount +
+                (invoice.TransportCost ?? 0);
+
+            _context.SaveChanges();
+        }
     }
 }

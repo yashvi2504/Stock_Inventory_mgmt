@@ -14,7 +14,7 @@ namespace Inventory_mgmt_system.Controllers
         }
 
         // SHOW PRODUCTS
-        public IActionResult Index()
+        public IActionResult Index(string search)
         {
             int? companyId = HttpContext.Session.GetInt32("CompanyId");
 
@@ -23,15 +23,30 @@ namespace Inventory_mgmt_system.Controllers
                 .Include(p => p.Category)
                 .Include(p => p.Brand)
                 .Include(p => p.Unit)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                products = products.Where(x =>
+                    x.ProductName.Contains(search));
+            }
+
+            ViewBag.Search = search;
+
+            ViewBag.Categories = _context.Categories
+                .Where(c => c.CompanyId == companyId)
                 .ToList();
 
-            ViewBag.Categories = _context.Categories.Where(c => c.CompanyId == companyId).ToList();
-            ViewBag.Brands = _context.Brands.Where(b => b.CompanyId == companyId).ToList();
-            ViewBag.Units = _context.Units.Where(u => u.CompanyId == companyId).ToList();
+            ViewBag.Brands = _context.Brands
+                .Where(b => b.CompanyId == companyId)
+                .ToList();
 
-            return View(products);
+            ViewBag.Units = _context.Units
+                .Where(u => u.CompanyId == companyId)
+                .ToList();
+
+            return View(products.ToList());
         }
-
         // CREATE
         [HttpPost]
         public IActionResult Create(Product product, bool HasSerialNumber)

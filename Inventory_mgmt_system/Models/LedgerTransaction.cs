@@ -16,7 +16,7 @@ public partial class LedgerTransaction
     public string? TransactionType { get; set; }
 
     public int? ReferenceId { get; set; }
-
+    //public int CustomerId { get; set; } // 🔥 ADD THIS
     public decimal? DebitAmount { get; set; }
 
     public decimal? CreditAmount { get; set; }

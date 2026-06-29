@@ -1,80 +1,96 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Mvc;
 using Inventory_mgmt_system.Models;
+using System.Net.Http.Json;
 
 namespace Inventory_mgmt_system.Controllers
 {
     public class CustomersController : Controller
     {
-        private readonly ElectronicsInventoryDbContext _context;
+        private readonly HttpClient _httpClient;
 
-        public CustomersController(ElectronicsInventoryDbContext context)
+        public CustomersController(HttpClient httpClient)
         {
-            _context = context;
+            _httpClient = httpClient;
         }
-        // SHOW
-        public IActionResult Index()
+
+        private string apiUrl = "http://localhost:5292/api/CustomersApi";
+
+        // ✅ SHOW
+        public async Task<IActionResult> Index(string search)
         {
             int? companyId = HttpContext.Session.GetInt32("CompanyId");
 
-            var list = _context.Customers
-                .Where(c => c.CompanyId == companyId)
-                .ToList();
+            if (companyId == null)
+                return RedirectToAction("Login", "Account");
 
-            return View(list);
+            var data = await _httpClient.GetFromJsonAsync<List<Customer>>
+            (
+                $"{apiUrl}?companyId={companyId}"
+            );
+
+            if (!string.IsNullOrEmpty(search))
+            {
+                data = data
+                    .Where(x => x.CustomerName != null &&
+                                x.CustomerName.Contains(search,
+                                StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            ViewBag.Search = search;
+
+            return View(data);
         }
 
-        // CREATE
+        // ✅ CREATE (FINAL FIX)
         [HttpPost]
-        public IActionResult Create(Customer c)
+        public async Task<IActionResult> Create(Customer c)
         {
             int? companyId = HttpContext.Session.GetInt32("CompanyId");
-            c.CompanyId = companyId ?? 0;
 
-            _context.Customers.Add(c);
-            _context.SaveChanges();
+            if (companyId == null)
+                return Content("❌ Company not selected");
+
+            var dto = new
+            {
+                CompanyId = companyId.Value,
+                CustomerName = c.CustomerName,
+                Phone = c.Phone,
+                Email = c.Email,
+                Address = c.Address,
+                Gstnumber = c.Gstnumber,
+                CreditLimit = c.CreditLimit ?? 0,
+                OpeningBalance = c.OpeningBalance ?? 0
+            };
+
+            var response = await _httpClient.PostAsJsonAsync(apiUrl, dto);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                return Content("❌ API ERROR:\n" + error);
+            }
+
+            // ✅ DEBUG (temporary)
+            var result = await response.Content.ReadAsStringAsync();
+            Console.WriteLine(result);
+
+            return RedirectToAction("Index");
+        }
+        // ✅ UPDATE
+        [HttpPost]
+        public async Task<IActionResult> Update(Customer c)
+        {
+            var response = await _httpClient.PutAsJsonAsync(
+                $"{apiUrl}/{c.CustomerId}", c);
 
             return RedirectToAction("Index");
         }
 
-        // UPDATE
-        [HttpPost]
-        public IActionResult Update(Customer c)
+        // ✅ DELETE
+        public async Task<IActionResult> Delete(int id)
         {
-            var existing = _context.Customers.Find(c.CustomerId);
-
-            if (existing != null)
-            {
-                existing.CustomerName = c.CustomerName;
-                existing.Phone = c.Phone;
-                existing.Email = c.Email;
-                existing.Address = c.Address;
-                existing.Gstnumber = c.Gstnumber;
-                existing.CreditLimit = c.CreditLimit;
-                existing.OpeningBalance = c.OpeningBalance;
-
-                _context.SaveChanges();
-            }
-
-            return RedirectToAction("Index");
-        }
-
-        // DELETE
-        public IActionResult Delete(int id)
-        {
-            var item = _context.Customers.Find(id);
-
-            if (item != null)
-            {
-                _context.Customers.Remove(item);
-                _context.SaveChanges();
-            }
-
+            await _httpClient.DeleteAsync($"{apiUrl}/{id}");
             return RedirectToAction("Index");
         }
     }

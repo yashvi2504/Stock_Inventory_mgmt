@@ -17,5 +17,5 @@ public partial class InvoicePayment
 
     public string? ReferenceNumber { get; set; }
 
-    public virtual SalesInvoice SalesInvoice { get; set; } = null!;
+    public virtual SalesInvoice? SalesInvoice { get; set; } = null!;
 }

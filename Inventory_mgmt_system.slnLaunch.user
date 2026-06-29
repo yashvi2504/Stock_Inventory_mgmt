@@ -4,11 +4,13 @@
     "Projects": [
       {
         "Path": "D:\\Practice\\Inventory_mgmt_api\\Inventory_mgmt_api\\Inventory_mgmt_api.csproj",
-        "Action": "Start"
+        "Action": "Start",
+        "DebugTarget": "http"
       },
       {
         "Path": "Inventory_mgmt_system\\Inventory_mgmt_system.csproj",
-        "Action": "Start"
+        "Action": "Start",
+        "DebugTarget": "https"
       }
     ]
   }

@@ -1,0 +1,80 @@
+﻿@model List<VariantReportDto>
+
+<h3>Variant Sales Report</h3>
+
+<form method="get">
+    <select name="variantId" class="form-control">
+        <option value="">All Variants</option>
+        @foreach (var v in ViewBag.Variants)
+        {
+            <option value="@v.VariantId">@v.VariantName</option>
+        }
+    </select>
+
+    <select name="filter" class="form-control mt-2">
+        <option value="15days">Last 15 Days</option>
+        <option value="month">Last 1 Month</option>
+        <option value="year" selected>Last 1 Year</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary mt-2">Search</button>
+
+    <a href="@Url.Action("ExportPdf", new { variantId = Context.Request.Query["variantId"], filter = Context.Request.Query["filter"] })"
+           class="btn btn-success mt-2">
+        Download PDF
+    </a>
+</form>
+
+<hr />
+<h5>Total Records : @ViewBag.Count</h5>
+
+@if (ViewBag.TopCustomer != null)
+{
+    <h5>
+        Top Customer :
+        @ViewBag.TopCustomer.CustomerName
+    </h5>
+}
+
+@if (ViewBag.LeastCustomer != null)
+{
+    <h5>
+        Least Customer :
+        @ViewBag.LeastCustomer.CustomerName
+    </h5>
+}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Variant</th>
+            <th>Customer</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Profit</th>
+            <th>Avg Rate</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+                <td>@item.VariantName</td>
+                <td>@item.CustomerName</td>
+                <td>@item.TotalQty</td>
+                <td>@item.TotalAmount</td>
+
+                <td style="color:@(item.Profit >= 0 ? "green" : "red")">
+                    @item.Profit
+                </td>
+
+                <td>@item.AvgRate</td>
+                <td>@item.LastPurchaseDate?.ToString("dd-MM-yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>

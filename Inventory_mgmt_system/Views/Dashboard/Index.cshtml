@@ -3,9 +3,52 @@
 }
 
 <div class="container-fluid">
+    <div class="col-md-3">
+        <div class="card shadow p-3 border-start border-success border-4">
+            <h6>Accounts Receivable</h6>
+            <h3 class="text-success">
+                ₹ @ViewBag.Receivable
+            </h3>
+        </div>
+    </div>
 
+    <div class="col-md-3">
+        <div class="card shadow p-3 border-start border-danger border-4">
+            <h6>Accounts Payable</h6>
+            <h3 class="text-danger">
+                ₹ @ViewBag.Payable
+            </h3>
+        </div>
+    </div>
     <!-- TOP CARDS -->
     <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h6>Total Customers</h6>
+                <h3>@ViewBag.TotalCustomers</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h6>Total Suppliers</h6>
+                <h3>@ViewBag.TotalSuppliers</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h6>Today's Sales</h6>
+                <h3>₹ @ViewBag.TodaySales</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow p-3">
+                <h6>Today's Purchase</h6>
+                <h3>₹ @ViewBag.TodayPurchase</h3>
+            </div>
+        </div>
 
         <div class="col-md-4">
             <div class="card shadow-sm p-3">
@@ -114,7 +157,7 @@
     </div>
 
     <!-- ACTION BUTTONS -->
-    <div class="row mt-4">
+    @* <div class="row mt-4">
 
         <div class="col-md-3">
             <button class="btn btn-light shadow w-100">Add Product</button>
@@ -132,7 +175,7 @@
             <button class="btn btn-light shadow w-100">Stock Transfer</button>
         </div>
 
-    </div>
+    </div> *@
 
 </div>
 

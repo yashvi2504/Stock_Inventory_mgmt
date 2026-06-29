@@ -1,200 +1,136 @@
-﻿@model IEnumerable<Inventory_mgmt_system.Models.SalesInvoiceItem>
+﻿@model List<Inventory_mgmt_system.Models.SalesInvoiceItemDto>
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<h3>Sales Items (Invoice ID: @ViewBag.InvoiceId)</h3>
 
-<div class="card shadow-sm">
-    <div class="card-body">
+<button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#addModal">
+    Add Item
+</button>
 
-        <div class="d-flex justify-content-between mb-3">
-            <h4>Sales Items</h4>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#itemModal">
-                Add Item
-            </button>
-        </div>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Invoice</th>
+            <th>Variant</th>
+            <th>Batch</th>
+            <th>Qty</th>
+            <th>Rate</th>
+            <th>GST</th>
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+    </thead>
 
-        <table class="table table-bordered">
-            <thead class="table-light">
+    <tbody>
+        @if (Model != null)
+        {
+            foreach (var item in Model)
+            {
                 <tr>
-                    <th>Invoice</th>
-                    <th>Variant</th>
-                    <th>Batch</th>
-                    <th>Qty</th>
-                    <th>Rate</th>
-                    <th>GST</th>
-                    <th>Total</th>
-                    <th width="120">Action</th>
+                    <td>@item.InvoiceNumber</td>
+                    <td>@item.VariantName</td>
+                    <td>@(item.BatchNumber ?? "-")</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.Rate</td>
+                    <td>@item.Gstamount</td>
+                    <td>@item.LineTotal</td>
+
+                    <td>
+                        <a href="/SalesInvoiceItems/Delete/@item.SalesInvoiceItemId?invoiceId=@item.SalesInvoiceId"
+                               class="btn btn-danger btn-sm">
+                            Delete
+                        </a>
+                    </td>
                 </tr>
-            </thead>
+            }
+        }
+    </tbody>
+</table>
 
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.SalesInvoice?.InvoiceNumber</td>
-                        <td>
-                            @item.Variant?.Product?.ProductName - @item.Variant?.VariantName
-                        </td>
-                        <td>@item.Batch?.BatchNumber</td>
-                        <td>@item.Quantity</td>
-                        <td>@item.Rate</td>
-                        <td>@item.Gstamount</td>
-                        <td><b>@item.LineTotal</b></td>
+<!-- ✅ ADD MODAL -->
+<form method="post" asp-action="Create">
+    <div class="modal fade" id="addModal">
+        <div class="modal-dialog">
+            <div class="modal-content p-3">
 
-                        <td>
-                            <button class="btn btn-warning btn-sm editBtn"
-                                    data-id="@item.SalesInvoiceItemId"
-                                    data-invoice="@item.SalesInvoiceId"
-                                    data-variant="@item.VariantId"
-                                    data-batch="@item.BatchId"
-                                    data-qty="@item.Quantity"
-                                    data-rate="@item.Rate"
-                                    data-gst="@item.Gstpercent">
-                                Edit
-                            </button>
+                <input type="hidden" name="SalesInvoiceId" value="@ViewBag.InvoiceId" />
 
-                            <a asp-action="Delete"
-                                   asp-route-id="@item.SalesInvoiceItemId"
-                                   class="btn btn-danger btn-sm"
-                                   onclick="return confirm('Delete this item?')">
-                                Delete
-                            </a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                <label>Variant</label>
+                <select name="VariantId" id="variantDropdown" class="form-control" required>
+                    <option value="">-- Select Variant --</option>
+                    @if (ViewBag.Variants != null)
+                    {
+                        foreach (var v in ViewBag.Variants)
+                        {
+                            <option value="@v.VariantId"
+                                    data-price="@v.SellingPrice"
+                                    data-gst="@v.Gst">
 
-        <!-- 🔥 MODAL -->
-        <div class="modal fade" id="itemModal">
-            <div class="modal-dialog">
-                <div class="modal-content">
+                                @(string.IsNullOrEmpty(v.VariantName)
+                                    ? v.ProductName
+                                    : v.ProductName + " - " + v.VariantName)
 
-                    <form id="itemForm" method="post">
+                            </option>
+                        }
+                    }
+                </select>
 
-                        <div class="modal-header">
-                            <h5 class="modal-title">Sales Item</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                        </div>
+                @* <label>Batch</label>
+                <input type="number" name="BatchId" class="form-control" /> *@
 
-                        <div class="modal-body">
+                <label>Qty</label>
+                <input type="number" id="Quantity" name="Quantity" class="form-control" required />
 
-                            <input type="hidden" id="SalesInvoiceItemId" name="SalesInvoiceItemId" />
+                <label>Rate</label>
+                <input type="number" id="Rate" name="Rate" class="form-control" required />
 
-                            <div class="mb-3">
-                                <label>Invoice</label>
-                                <select id="SalesInvoiceId" name="SalesInvoiceId" class="form-control">
-                                    @foreach (var i in ViewBag.Invoices)
-                                    {
-                                        <option value="@i.SalesInvoiceId">@i.InvoiceNumber</option>
-                                    }
-                                </select>
-                            </div>
+                <label>GST</label>
+                <input type="number" id="Gstamount" name="Gstamount" class="form-control" />
 
-                            <div class="mb-3">
-                                <label>Variant</label>
-                                <select id="VariantId" name="VariantId" class="form-control">
-                                    @foreach (var v in ViewBag.Variants)
-                                    {
-                                        <option value="@v.Id">@v.Name</option>
-                                    }
-                                </select>
-                            </div>
+                <label>Total</label>
+                <input type="number" id="LineTotal" class="form-control" readonly />
 
-                            @* <div class="mb-3">
-                                <label>Batch</label>
-                                <select id="BatchId" name="BatchId" class="form-control">
-                                    @foreach (var b in ViewBag.Batches)
-                                    {
-                                        <option value="@b.BatchId">@b.BatchNumber</option>
-                                    }
-                                </select>
-                            </div> *@
+                <br />
 
-                            <div class="mb-3">
-                                <label>Quantity</label>
-                                <input type="number" id="Quantity" name="Quantity" class="form-control calc" />
-                            </div>
+                <button type="submit" class="btn btn-success">Save</button>
 
-                            <div class="mb-3">
-                                <label>Rate</label>
-                                <input type="number" id="Rate" name="Rate" class="form-control calc" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label>GST %</label>
-                                <input type="number" id="Gstpercent" name="Gstpercent" class="form-control calc" />
-                            </div>
-
-                            <div class="mb-3">
-                                <label>Total</label>
-                                <input type="number" id="LineTotal" class="form-control" readonly />
-                            </div>
-
-                        </div>
-
-                        <div class="modal-footer">
-                            <button class="btn btn-success">Save</button>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        </div>
-
-                    </form>
-
-                </div>
             </div>
         </div>
-
     </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</form>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function(){
+    function calculateTotal() {
 
-    const form = document.getElementById("itemForm");
+        var qty =
+            parseFloat(document.getElementById("Quantity").value) || 0;
 
-    // 🔥 AUTO CALC
-    document.querySelectorAll(".calc").forEach(el=>{
-    el.addEventListener("input", calc);
-    });
+        var rate =
+            parseFloat(document.getElementById("Rate").value) || 0;
 
-    function calc(){
-    let qty = parseFloat(Quantity.value)||0;
-    let rate = parseFloat(Rate.value)||0;
-    let gst = parseFloat(Gstpercent.value)||0;
+        var gst =
+            parseFloat(document.getElementById("Gstamount").value) || 0;
 
-    let total = qty * rate;
-    let gstAmt = (total * gst)/100;
+        var amount = qty * rate;
 
-    LineTotal.value = total + gstAmt;
+        var gstAmount =
+            amount * gst / 100;
+
+        var total =
+            amount + gstAmount;
+
+        document.getElementById("LineTotal").value =
+            total.toFixed(2);
     }
+    document.getElementById("variantDropdown").addEventListener("change", function () {
+        var selected = this.options[this.selectedIndex];
 
-    // 🔥 EDIT
-    document.querySelectorAll(".editBtn").forEach(btn=>{
-    btn.onclick=function(){
+        document.getElementById("Rate").value = selected.getAttribute("data-price");
+        document.getElementById("Gstamount").value = selected.getAttribute("data-gst");
 
-    document.getElementById("SalesInvoiceItemId").value = this.dataset.id;
-    document.getElementById("SalesInvoiceId").value = this.dataset.invoice;
-    document.getElementById("VariantId").value = this.dataset.variant;
-    document.getElementById("BatchId").value = this.dataset.batch;
-    document.getElementById("Quantity").value = this.dataset.qty;
-    document.getElementById("Rate").value = this.dataset.rate;
-    document.getElementById("Gstpercent").value = this.dataset.gst;
-
-    calc();
-
-    form.action="/SalesInvoiceItems/Update";
-
-    new bootstrap.Modal(document.getElementById("itemModal")).show();
-    };
+        calculateTotal();
     });
 
-    // 🔥 ADD FIX
-    document.querySelector('[data-bs-target="#itemModal"]').onclick=function(){
-    form.reset();
-    document.getElementById("SalesInvoiceItemId").value="";
-    form.action="/SalesInvoiceItems/Create";
-    };
-
-    });
+    document.getElementById("Quantity").addEventListener("input", calculateTotal);
+    document.getElementById("Rate").addEventListener("input", calculateTotal);
+    document.getElementById("Gstamount").addEventListener("input", calculateTotal);
 </script>

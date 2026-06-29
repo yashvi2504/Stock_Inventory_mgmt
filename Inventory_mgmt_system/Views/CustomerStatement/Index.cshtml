@@ -1,0 +1,88 @@
+﻿@model List<Inventory_mgmt_system.Models.CustomerStatementDto>
+
+<h3>Customer Statement</h3>
+
+<form method="get">
+    <select name="customerId" class="form-control">
+        <option value="">Select Customer</option>
+
+        @foreach (var c in ViewBag.Customers)
+        {
+            if (Context.Request.Query["customerId"] == c.CustomerId.ToString())
+            {
+                <option value="@c.CustomerId" selected>
+                    @c.CustomerName
+                </option>
+            }
+            else
+            {
+                <option value="@c.CustomerId">
+                    @c.CustomerName
+                </option>
+            }
+        }
+    </select>
+
+    <br />
+
+    <button class="btn btn-primary">
+        Show Statement
+    </button>
+    <a id="pdfBtn"
+           class="btn btn-danger">
+        Download PDF
+    </a>
+     <label>From Date</label>
+    <input type="date" name="fromDate" class="form-control" />
+
+    <label>To Date</label> 
+     <input type="date" name="toDate" class="form-control" /> 
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+</form>
+
+<hr />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Reference</th>
+            <th>Debit</th>
+            <th>Credit</th>
+            <th>Balance</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Date?.ToString("dd-MM-yyyy")</td>
+                <td>@item.Type</td>
+                <td>@item.ReferenceNo</td>
+                <td>@item.Debit</td>
+                <td>@item.Credit</td>
+                <td>@item.Balance</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<script>
+    document.getElementById("pdfBtn").addEventListener("click", function () {
+
+        var customerId =
+            document.querySelector("select[name='customerId']").value;
+
+        if (customerId == "") {
+            alert("Please select customer first");
+            return;
+        }
+
+        window.location =
+            "/CustomerStatement/DownloadPdf?customerId=" + customerId;
+    });
+</script>

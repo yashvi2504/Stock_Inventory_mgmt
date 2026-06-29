@@ -21,12 +21,12 @@ namespace Inventory_mgmt_system.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Company company)
         {
-            if (ModelState.IsValid)
-            {
-                company.CreatedDate = DateTime.Now;
-                _context.Companies.Add(company);
-                await _context.SaveChangesAsync();
-            }
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
+            company.CreatedDate = DateTime.Now;
+            _context.Companies.Add(company);
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }
@@ -34,6 +34,9 @@ namespace Inventory_mgmt_system.Controllers
         [HttpPost]
         public async Task<IActionResult> Update(Company company)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
             var existing = await _context.Companies.FindAsync(company.CompanyId);
 
             if (existing != null)
@@ -53,6 +56,9 @@ namespace Inventory_mgmt_system.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return Unauthorized();
+
             var company = await _context.Companies.FindAsync(id);
 
             if (company != null)

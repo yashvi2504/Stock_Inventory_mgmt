@@ -1,0 +1,30 @@
+﻿@model IEnumerable<LedgerTransaction>
+
+<h2>@ViewBag.LedgerName Statement</h2>
+
+<p>Opening Balance: @ViewBag.OpeningBalance</p>
+
+<form method="get">
+    From: <input type="date" name="fromDate" />
+    To: <input type="date" name="toDate" />
+    <button type="submit">Filter</button>
+</form>
+
+<table class="table">
+    <tr>
+        <th>Date</th>
+        <th>Debit</th>
+        <th>Credit</th>
+        <th>Description</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.TransactionDate</td>
+            <td>@item.DebitAmount</td>
+            <td>@item.CreditAmount</td>
+            <td>@item.Description</td>
+        </tr>
+    }
+</table>

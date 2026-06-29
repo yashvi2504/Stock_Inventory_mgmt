@@ -10,7 +10,7 @@ public partial class User
     public string FullName { get; set; } = null!;
 
     public string Email { get; set; } = null!;
-
+    public string Role { get; set; } = "User"; // Admin / User
     public string PasswordHash { get; set; } = null!;
 
     public DateTime? CreatedDate { get; set; }

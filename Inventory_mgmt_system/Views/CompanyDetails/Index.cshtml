@@ -32,11 +32,14 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="fw-semibold mb-0">Company Details</h4>
 
-            <button class="btn btn-primary rounded-pill px-4"
-                    data-bs-toggle="modal"
-                    data-bs-target="#companyModal">
-                <i class="fa fa-plus me-2"></i> Add Company
-            </button>
+            @if (Context.Session.GetString("Role") == "Admin")
+            {
+                <button class="btn btn-primary rounded-pill px-4"
+                        data-bs-toggle="modal"
+                        data-bs-target="#companyModal">
+                    <i class="fa fa-plus me-2"></i> Add Company
+                </button>
+            }
         </div>
 
         <div class="mb-3">
@@ -67,23 +70,28 @@
                             <td>@item.Pannumber</td>
                             <td>@item.CreatedDate?.ToString("dd-MM-yyyy")</td>
                             <td>
-                                <button class="btn btn-sm btn-warning editBtn"
-                                        data-id="@item.CompanyId"
-                                        data-name="@item.CompanyName"
-                                        data-address="@item.Address"
-                                        data-phone="@item.Phone"
-                                        data-email="@item.Email"
-                                        data-gst="@item.Gstnumber"
-                                        data-pan="@item.Pannumber">
-                                    <i class="fa fa-pen"></i>
-                                </button>
+                                <td>
+                                    @if (Context.Session.GetString("Role") == "Admin")
+                                    {
+                                        <button class="btn btn-sm btn-warning editBtn"
+                                                data-id="@item.CompanyId"
+                                                data-name="@item.CompanyName"
+                                                data-address="@item.Address"
+                                                data-phone="@item.Phone"
+                                                data-email="@item.Email"
+                                                data-gst="@item.Gstnumber"
+                                                data-pan="@item.Pannumber">
+                                            <i class="fa fa-pen"></i>
+                                        </button>
 
-                                <a asp-action="Delete"
-                                   asp-route-id="@item.CompanyId"
-                                   class="btn btn-sm btn-danger"
-                                   onclick="return confirm('Delete this company?')">
-                                    <i class="fa fa-trash"></i>
-                                </a>
+                                        <a asp-action="Delete"
+                                               asp-route-id="@item.CompanyId"
+                                               class="btn btn-sm btn-danger"
+                                               onclick="return confirm('Delete this company?')">
+                                            <i class="fa fa-trash"></i>
+                                        </a>
+                                    }
+                                </td>
                             </td>
                         </tr>
                     }

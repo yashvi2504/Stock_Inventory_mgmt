@@ -11,43 +11,63 @@ public class PurchaseInvoicesController : Controller
         _context = context;
     }
 
-    // SHOW
+    // ✅ INDEX (FIXED)
     public IActionResult Index()
     {
         int? companyId = HttpContext.Session.GetInt32("CompanyId");
+        int? yearId = HttpContext.Session.GetInt32("FinancialYearId");
+
+        if (companyId == null || yearId == null)
+            return RedirectToAction("Login", "Account");
 
         var list = _context.PurchaseInvoices
-            .Where(p => p.CompanyId == companyId)
-            .Include(p => p.Supplier)
+            .Where(x => x.CompanyId == companyId && x.FinancialYearId == yearId)
+            .Include(x => x.Supplier)
             .ToList();
 
         ViewBag.Suppliers = _context.Suppliers
-            .Where(s => s.CompanyId == companyId)
+            .Where(x => x.CompanyId == companyId)
             .ToList();
 
         return View(list);
     }
 
+    // ✅ CREATE (YOU ALREADY GOOD, just clean version)
     [HttpPost]
     public IActionResult Create(PurchaseInvoice invoice)
     {
         int? companyId = HttpContext.Session.GetInt32("CompanyId");
+        int? yearId = HttpContext.Session.GetInt32("FinancialYearId");
 
-        invoice.CompanyId = companyId ?? 0;
+        if (companyId == null || yearId == null)
+            return RedirectToAction("Login", "Account");
 
-        // 🔥 FORCE CALCULATION (BACKEND SAFETY)
-        invoice.GrandTotal =
-            (invoice.SubTotal ?? 0) +
-            (invoice.Gstamount ?? 0) +
-            (invoice.TransportCost ?? 0);
+        // 🔥 GET SETTINGS
+        var setting = _context.InvoiceSettings
+            .FirstOrDefault(x =>
+                x.CompanyId == companyId &&
+                x.FinancialYearId == yearId &&
+                x.InvoiceType == "Purchase");
+
+        if (setting != null)
+        {
+            invoice.InvoiceNumber = setting.Prefix + "-" + setting.CurrentNumber;
+            setting.CurrentNumber += 1;
+        }
+
+        invoice.CompanyId = companyId.Value;
+        invoice.FinancialYearId = yearId.Value;
+
+        invoice.SubTotal = 0;
+        invoice.GrandTotal = 0;
 
         _context.PurchaseInvoices.Add(invoice);
         _context.SaveChanges();
 
         return RedirectToAction("Index");
     }
-    // UPDATE
-    // UPDATE
+
+    // ✅ UPDATE
     [HttpPost]
     public IActionResult Update(PurchaseInvoice invoice)
     {
@@ -58,29 +78,9 @@ public class PurchaseInvoicesController : Controller
             existing.SupplierId = invoice.SupplierId;
             existing.InvoiceNumber = invoice.InvoiceNumber;
             existing.PurchaseDate = invoice.PurchaseDate;
-            existing.SubTotal = invoice.SubTotal;
             existing.Gstamount = invoice.Gstamount;
             existing.TransportCost = invoice.TransportCost;
 
-            // 🔥 FORCE CALCULATION
-            existing.GrandTotal =
-                (invoice.SubTotal ?? 0) +
-                (invoice.Gstamount ?? 0) +
-                (invoice.TransportCost ?? 0);
-
-            _context.SaveChanges();
-        }
-
-        return RedirectToAction("Index");
-    }
-    // DELETE
-    public IActionResult Delete(int id)
-    {
-        var item = _context.PurchaseInvoices.Find(id);
-
-        if (item != null)
-        {
-            _context.PurchaseInvoices.Remove(item);
             _context.SaveChanges();
         }
 

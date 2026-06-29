@@ -1,0 +1,29 @@
+﻿@model IEnumerable<Inventory_mgmt_system.Models.SalesReturn>
+
+<h2>Sales Returns</h2>
+
+<table class="table">
+
+    <tr>
+        <th>ID</th>
+        <th>Invoice</th>
+        <th>Amount</th>
+        <th>Reason</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+
+            <td>@item.SalesReturnId</td>
+
+            <td>@item.SalesInvoiceId</td>
+
+            <td>@item.ReturnAmount</td>
+
+            <td>@item.Reason</td>
+
+        </tr>
+    }
+
+</table>
